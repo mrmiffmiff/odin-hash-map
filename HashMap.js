@@ -1,11 +1,11 @@
-import LinkedList from "./LinkedList";
+import LinkedList from "./LinkedList.js";
 
 export default class HashMap {
     constructor() {
         this.capacity = 16;
-        this.loadFactor = 0.8;
-        this.buckets = new Array(16);
-        this.length = 0;
+        this.loadFactor = 0.75;
+        this.buckets = new Array(16).fill(null);
+        this.size = 0;
     }
 
     hash(key) {
@@ -20,11 +20,21 @@ export default class HashMap {
         return hashCode;
     }
 
+    grow() {
+        this.size = 0;
+        let restored = this.entries();
+        this.capacity = this.capacity * 2;
+        this.buckets = new Array(this.capacity).fill(null);
+        for (let entry of restored) {
+            this.set(entry[0], entry[1]);
+        }
+    }
+
     set(key, value) {
-        let index = hash(key);
+        let index = this.hash(key);
 
         // There's no reason this should happen in this scenario, but just in case...
-        if (index < 0 || index >= buckets.length) {
+        if (index < 0 || index >= this.buckets.size) {
             throw new Error("Trying to access index out of bounds");
         }
 
@@ -37,22 +47,96 @@ export default class HashMap {
         }
         else {
             this.buckets[index].append(key, value);
-            this.length++;
+            this.size++;
         }
 
-        // TODO: Check if growth is necessary
+        if (this.size > (this.capacity * this.loadFactor)) this.grow();
     }
 
     get(key) {
-        let index = hash(key);
+        let index = this.hash(key);
 
         // There's no reason this should happen in this scenario, but just in case...
-        if (index < 0 || index >= buckets.length) {
+        if (index < 0 || index >= this.buckets.size) {
             throw new Error("Trying to access index out of bounds");
         }
 
         if (!this.buckets[index]) return null;
-        return this.buckets[index].findKey(key);
+        return this.buckets[index].findValueForKey(key);
+    }
+
+    has(key) {
+        let index = this.hash(key);
+
+        // There's no reason this should happen in this scenario, but just in case...
+        if (index < 0 || index >= this.buckets.size) {
+            throw new Error("Trying to access index out of bounds");
+        }
+
+        if (!this.buckets[index]) return false;
+        return this.buckets[index].containsKey(key);
+    }
+
+    remove(key) {
+        let index = this.hash(key);
+
+        // There's no reason this should happen in this scenario, but just in case...
+        if (index < 0 || index >= this.buckets.size) {
+            throw new Error("Trying to access index out of bounds");
+        }
+
+        if (!this.buckets[index]) return false;
+        let possibleListIndex = this.buckets[index].findIndexForKey(key);
+        if (possibleListIndex === null) return false;
+        this.buckets[index].removeAt(possibleListIndex);
+        this.size--;
+        return true;
+    }
+
+    length() {
+        return this.size;
+    }
+
+    clear() {
+        this.buckets = new Array(16).fill(null);
+        this.size = 0;
+        this.capacity = 16;
+    }
+
+    keys() {
+        let ret = [];
+
+        for (let list of this.buckets) {
+            if (list) {
+                ret = [...ret, ...list.keysArray()];
+            }
+        }
+
+        return ret;
+    }
+
+    values() {
+        let ret = [];
+
+        for (let list of this.buckets) {
+            if (list) {
+                ret = [...ret, ...list.valuesArray()];
+            }
+        }
+
+        return ret;
+    }
+
+    entries() {
+        let ret = [];
+
+        for (let list of this.buckets) {
+            if (list) {
+                ret = [...ret, ...list.entriesArray()];
+            }
+        }
+
+        return ret;
     }
 
 }

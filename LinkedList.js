@@ -116,12 +116,24 @@ export default class LinkedList {
         return null;
     }
 
-    findKey(key) {
+    findIndexForKey(key) {
         if (this.amount <= 0) return null;
         let curr = this.h.nextNode;
         let i = 0;
         while (curr) {
             if (curr.key === key) return i;
+            curr = curr.nextNode;
+            i++;
+        }
+        return null;
+    }
+
+    findValueForKey(key) {
+        if (this.amount <= 0) return null;
+        let curr = this.h.nextNode;
+        let i = 0;
+        while (curr) {
+            if (curr.key === key) return curr.value;
             curr = curr.nextNode;
             i++;
         }
@@ -169,5 +181,38 @@ export default class LinkedList {
         // This is fairly straightforward, we just need to set our current's next to the existing next's next
         // Garbage collection should deal with the rest
         curr.nextNode = curr.nextNode.nextNode;
+    }
+
+    keysArray() {
+        if (this.amount <= 0) return [];
+        let ret = [];
+        let curr = this.h.nextNode;
+        while (curr) {
+            ret.push(curr.key);
+            curr = curr.nextNode;
+        }
+        return ret;
+    }
+
+    valuesArray() {
+        if (this.amount <= 0) return [];
+        let ret = [];
+        let curr = this.h.nextNode;
+        while (curr) {
+            ret.push(curr.value);
+            curr = curr.nextNode;
+        }
+        return ret;
+    }
+
+    entriesArray() {
+        if (this.amount <= 0) return [];
+        let ret = [];
+        let curr = this.h.nextNode;
+        while (curr) {
+            ret.push([curr.key, curr.value]);
+            curr = curr.nextNode;
+        }
+        return ret;
     }
 }
